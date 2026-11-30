@@ -38,7 +38,7 @@ async function sbPush(){
     LAST[k]=now}}
 async function sbRetry(){if(!SB.ok||!SB.dirty||SB.busy)return;SB.busy=true;try{await sbPush();SB.dirty=false;lastSave=new Date();stUpd();toast('Sincronização retomada ✔')}catch(e){}SB.busy=false}
 async function sbPoll(){
-  if(!SB.ok||SB.busy||SB.dirty||!user||MEDOPEN||document.querySelector('dialog[open]')||document.activeElement?.matches?.('input,textarea,select'))return;
+  if(document.hidden||!SB.ok||SB.busy||SB.dirty||!user||MEDOPEN||document.querySelector('dialog[open]')||document.activeElement?.matches?.('input,textarea,select'))return;
   try{const o=await sbPull();
     const same=TB.every(([k])=>{const a=mapOf(o[k]),b=LAST[k]||new Map();return a.size===b.size&&[...a].every(([i,s])=>b.get(i)===s)});
     if(!same){const antes=new Set(vez()),mv0=new Map(S.tasks.map(t=>[t.id,t.mov?t.mov.t:0]));applyRemote(o);ensureTipos();if(ME&&!ME.adm&&!meC())ME=user=null;render();
@@ -54,11 +54,15 @@ async function loadLocal(){
   try{const r=await fetch('dados.json',{cache:'no-store'});if(r.ok){S=await r.json();return}}catch(e){}
   try{const l=localStorage.getItem('fluxo-dados');if(l)S=JSON.parse(l)}catch(e){}
 }
+let _pushing=false,_again=false;
+async function sbBg(){if(_pushing){_again=true;return}_pushing=true;SB.busy=true;
+  try{do{_again=false;await sbPush()}while(_again);SB.dirty=false;lastSave=new Date()}catch(e){console.error(e);SB.dirty=true;toast('NÃO salvou no banco: '+String(e.message||e).slice(0,140)+' — nova tentativa em instantes')}
+  SB.busy=false;_pushing=false;stUpd()}
+addEventListener('beforeunload',e=>{if(SB.on&&(SB.dirty||_pushing)){e.preventDefault();e.returnValue=''}});
 async function save(){
-  const txt=JSON.stringify(S,null,2);
-  try{localStorage.setItem('fluxo-dados',txt)}catch(e){}
+  try{localStorage.setItem('fluxo-dados',JSON.stringify(S))}catch(e){}
   lastSave=new Date();
-  if(SB.on&&SB.ok){SB.busy=true;try{await sbPush();SB.dirty=false}catch(e){console.error(e);SB.dirty=true;toast('NÃO salvou no banco: '+String(e.message||e).slice(0,140)+' — nova tentativa em instantes')}SB.busy=false}else if(SB.on){toast('Sem conexão com o banco: esta alteração ainda NÃO foi salva no servidor. Reconectando…')}
+  if(SB.on&&SB.ok){SB.dirty=true;sbBg()}else if(SB.on){toast('Sem conexão com o banco: esta alteração ainda NÃO foi salva no servidor. Reconectando…')}
   stUpd();
 }
 async function load(){
@@ -93,7 +97,7 @@ function mvSec(max){const L=S.tasks.filter(movNew).sort((a,b)=>b.mov.t-a.mov.t);
   return `<section class="gs-sec mvbar" aria-label="Tarefas que mudaram de posto"><h3>🔔 Mudaram de posto <em>${L.length}</em></h3>${mvRows(L,max)}<button type="button" class="btn" data-mvall>✓ Marcar todas como vistas</button></section>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-mvall]')){setVisto(S.tasks.filter(movNew).map(t=>t.id));render()}});
 const _sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const NI={gestao:_sv('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),painel:_sv('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'),tarefa:_sv('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>'),equipe:_sv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>'),medicao:_sv('<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12.5 9 5 9-5M3 17l9 5 9-5"/>'),med:_sv('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>'),admin:_sv('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>'),guia:_sv('<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M4 21.5V4.5M9 7h7"/>')};
+const NI={gestao:_sv('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/><path d="M15 8h4v4"/>'),painel:_sv('<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1.5 1.5L7 4.5M3 12l1.5 1.5L7 10.5M3 18l1.5 1.5L7 16.5"/>'),tarefa:_sv('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6V6H9z"/><path d="M9 12h6M9 16h4"/>'),equipe:_sv('<circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c0-4 3.1-6.5 7-6.5s7 2.5 7 6.5"/><path d="m16.5 3.5 1.2 1.2 2.3-2.4"/>'),medicao:_sv('<path d="M3 17 17 3l4 4L7 21Z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>'),med:_sv('<path d="M3 21h18M5 21V8l7-4.5L19 8v13"/><path d="M9 21v-5h6v5M9 11h.01M12 11h.01M15 11h.01"/>'),admin:_sv('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),guia:_sv('<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M4 21.5V4.5M9 7h7"/>')};
 function clkH(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `<b>${p(d.getHours())}<i>:</i>${p(d.getMinutes())}</b><small>${d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\./g,'')}</small>`}
 if(!window._clkT)window._clkT=setInterval(()=>{const e=document.getElementById('clk');if(e)e.innerHTML=clkH()},15000);
 let MEDOPEN=false,MEDANI=false;
@@ -319,7 +323,7 @@ function bind(){
   document.querySelectorAll('[data-hv]').forEach(b=>b.onclick=()=>{const[r,i]=b.dataset.hv.split('|'),rc=(S.imports||[]).find(x=>x.id===r),m=rc&&rc.ms[+i];if(!m)return;if(!S.tasks.some(t=>t.id===m.tid)){fxAsk({t:'Tarefa não encontrada',m:'Esta tarefa não existe mais.',ok:'OK',no:false});return}openView(m.tid,'res',m.cs.map(c=>c.id))});
   {const hr=$('#hrev');if(hr)hr.onclick=gRevert}
   document.querySelectorAll('[data-gmed]').forEach(b=>b.onclick=()=>{gSel=gToggle(gSel,b.dataset.gmed);render()});
-  window.gClr=()=>{gSel=gLog=gVt=gUf=gMun=gK=gTar=gTk=gCn='';gR={fu:'',st:'',pa:''};render()};const gClr=window.gClr;const gx=$('#gfx');if(gx)gx.onclick=gClr;const rx=$('#rx');if(rx)rx.onclick=gClr;
+  window.gClr=()=>{gCcOpen.clear();gMdOpen.clear();gSel=gLog=gVt=gUf=gMun=gK=gTar=gTk=gCn='';gR={fu:'',st:'',pa:''};render()};const gClr=window.gClr;const gx=$('#gfx');if(gx)gx.onclick=gClr;const rx=$('#rx');if(rx)rx.onclick=gClr;
   document.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{gK=gK===b.dataset.rk?'':b.dataset.rk;render()});
   document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{const[k,...r]=b.dataset.rf.split('|'),v=r.join('|');if(k==='uf'){gUf=gToggle(gUf,v);gMun=''}else if(k==='med')gSel=gToggle(gSel,v);else if(k==='log')gLog=gTg(gLog,v);else if(k==='vt')gVt=gTg(gVt,v);else gR[k]=gR[k]===v?'':v;render()});
   document.querySelectorAll('[data-rcx]').forEach(b=>b.onclick=()=>{const k=b.dataset.rcx;if(k==='k')gK='';else if(k==='med')gSel='';else if(k==='log')gLog='';else if(k==='vt')gVt='';else if(k==='uf'){gUf='';gMun=''}else if(k==='mun')gMun='';else gR[k]='';render()});
@@ -337,7 +341,7 @@ function bind(){
   if(isAdm())document.querySelectorAll('[data-mx]').forEach(b=>dbl(b,()=>{view='med';ANIM=true;render();openConcItens(b.dataset.mx)}));
   document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{const k=b.dataset.cx;colOpen=colNow===k?null:k;ANIM=true;render()});
   document.querySelectorAll('.pcap[data-tp]').forEach(b=>b.onclick=()=>openTP(b.dataset.pk,b.dataset.tp));
-  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='medicao'){window._xpLock=true;const h=b.closest('header.sb');if(h)h.classList.remove('xp');setMed(!MEDOPEN);return}MEDOPEN=false;if(b.dataset.v==='gestao'&&view!=='gestao'){gTab='graf';gCh='map';gMore=false}view=b.dataset.v;ANIM=true;render()});
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='medicao'){window._xpLock=true;const h=b.closest('header.sb');if(h)h.classList.remove('xp');setMed(!MEDOPEN);return}MEDOPEN=false;if(b.dataset.v==='gestao'&&view!=='gestao'){gTab='graf';gCh='map';gMore=false;gCcOpen.clear();gMdOpen.clear()}view=b.dataset.v;ANIM=true;render()});
   $('#bn').onclick=()=>openTask();$('#bt').onclick=cycTheme;$('#bz').onclick=cycZoom;
    const bindMultiFilter=(w,sep,apply)=>{const id=w.dataset.mf,dp=w.querySelector('.gmdp')||document.querySelector('body>.gmdp[data-mf="'+id+'"]');
     w.querySelector('.gmb').onclick=e=>{e.stopPropagation();gMfOpen=gMfOpen===id?'':id;render()};if(!dp)return;
@@ -626,7 +630,7 @@ const GUIA=[
   go:['gestao','','Abrir Gestão']},
  {f:'Acompanhar',t:'Gestão: o mapa do Brasil',x:'Mostra onde estão as tarefas, por UF, e desce até a medição, a concessionária e o município.',
   m:'<span class="nd">UF</span><span class="ar">→</span><span class="nd">Medição</span><span class="ar">→</span><span class="nd">Concessionária</span><span class="ar">→</span><span class="nd">Município / tarefa</span>',
-  l:['Em Gestão › Mapa e medições, use os botões Mapa e Colunas no canto esquerdo para trocar o tipo de gráfico.','No mapa, as cores mostram quantas tarefas cada UF tem. Clique em uma UF para selecioná-la: as outras ficam desfocadas. Clique fora do mapa ou aperte Esc para limpar. Dá para dar zoom.','Com a UF selecionada, aparece a lista de medições, recolhidas. Clique na medição para ver as concessionárias dela.','Clique na concessionária para ver os municípios, que são as tarefas. 1 clique no município filtra; 2 cliques abrem o card da tarefa.','Os filtros de UF e Município aceitam várias opções. A vassoura limpa todos os filtros de uma vez.','O bloco de gráficos cabe numa tela, sem rolar a página.'],
+  l:['Em Gestão › Mapa e medições, use os botões Mapa e Colunas no canto esquerdo para trocar o tipo de gráfico.','No mapa, as cores mostram quantas tarefas cada UF tem. Clique em uma UF para selecioná-la: as outras ficam desfocadas. Clique fora do mapa ou aperte Esc para limpar. Dá para dar zoom.','Com a UF selecionada, aparece a lista de medições, recolhidas. Ao limpar o filtro, trocar de UF ou sair da UF, tudo volta a ficar recolhido. Clique na medição para ver as concessionárias dela.','Clique na concessionária para ver os municípios, que são as tarefas. 1 clique no município filtra; 2 cliques abrem o card da tarefa.','Os filtros de UF e Município aceitam várias opções. A vassoura limpa todos os filtros de uma vez.','O bloco de gráficos cabe numa tela, sem rolar a página.'],
   tip:'As cores do mapa acompanham o tema claro ou escuro.',go:['gestao','','Abrir Gestão']},
  {f:'Acompanhar',t:'Relatório XLSX: baixar e importar',x:'Baixe um relatório das tarefas, edite na planilha e importe de volta para atualizar vários dados de uma vez.',
   m:'<span class="nd">⬇ Relatório</span><span class="ar">→</span><span class="nd">Editar no Excel</span><span class="ar">→</span><span class="nd">⬆ Importar</span><span class="ar">→</span><span class="nd">Histórico</span>',
@@ -642,7 +646,7 @@ const GUIA=[
   go:['tarefa','','Abrir Por tarefa']},
  {f:'Cuidar',t:'Seus dados ficam no banco',x:'Tudo o que você cadastra é salvo online e todos veem a mesma informação.',
   m:'<span class="nd">Você salva</span><span class="ar">→</span><span class="nd">Banco online</span><span class="ar">→</span><span class="nd">Todos veem</span>',
-  l:['Cada alteração é enviada sozinha; a barra mostra “Supabase conectado”.','Sem internet, as alterações aguardam e são enviadas quando a conexão voltar.','Quem está logado vê o que os outros salvaram em poucos segundos.','Não feche a página enquanto aparecer “Alterações pendentes”.'],e:'banco'},
+  l:['Cada alteração aparece na hora na tela e é enviada ao banco em segundo plano; a barra mostra “Supabase conectado” quando termina.','Sem internet, as alterações aguardam e são enviadas quando a conexão voltar.','Quem está logado vê o que os outros salvaram em poucos segundos.','Não feche a página enquanto aparecer “Alterações pendentes”.'],e:'banco'},
  {f:'Cuidar',t:'Conforto visual e atalhos',x:'Ajuste a tela e trabalhe mais rápido pelo teclado.',
   m:'<span class="nd">◐ Tema</span><span class="nd">Aa Tamanho</span><span class="kb">N</span><span class="kb">T</span><span class="kb">/</span><span class="kb">1–7</span><span class="kb">Ctrl</span>+<span class="kb">Enter</span><span class="kb">Esc</span>',
   l:['◐ alterna entre Escuro e Glass. Aa aumenta o texto (100%, 110%, 120%).','N cria tarefa, T troca o tema, / busca.','1 a 7 abrem as abas: Gestão, Todas as tarefas, Por tarefa, Por funcionário, Concessionárias, Administração e Passo a passo.','Ctrl+Enter salva, Esc fecha a janela, limpa a seleção do mapa e recolhe o menu lateral. ← → navegam neste passo a passo.','Clique com o botão direito no menu lateral para expandi-lo.'],
@@ -1110,7 +1114,7 @@ function openView(id,tab0){
 /* ---------- Gestão: o que o gestor precisa cobrar ---------- */
 const GSEP='\u0001',gMt=(f,v)=>!f||f.split(GSEP).includes(v||'__n'),gLk=t=>{const k=String(t.vmc||'').slice(0,7);return /^\d{4}-\d{2}$/.test(k)?k:''},gVk=t=>String(t.vmg||'').trim(),
   gTg=(f,v)=>{const a=f?f.split(GSEP):[],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);return a.join(GSEP)},gLb=(f,fn=x=>x)=>f.split(GSEP).map(x=>x==='__n'||x===EMP?'Nenhuma':fn(x)).join(', ');
-let gMfOpen='',fbOpen=false;const gCcOpen=new Set(),gMdOpen=new Set();document.addEventListener('click',e=>{if(gMfOpen&&!e.target.closest('.gmf,.gmdp')){gMfOpen='';render()}});
+let gMfOpen='',fbOpen=false;const gCcOpen=new Set(),gMdOpen=new Set();let gUfPrev='';document.addEventListener('click',e=>{if(gMfOpen&&!e.target.closest('.gmf,.gmdp')){gMfOpen='';render()}});
 /* ---------- Relatório XLSX da Gestão (sem bibliotecas) ---------- */
 let gRep=null;
 const xZip=(files)=>{const E=new TextEncoder(),tb=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t.push(c>>>0)}return t})(),
@@ -1246,6 +1250,7 @@ function gSvgChart(k,C,ST){
   return`<div class="gsw">${leg}<svg class="gsv" viewBox="0 0 ${W} ${H}">${o}</svg></div>`;
 }
 function gMapHtml(T0){
+  if(gUf!==gUfPrev){gCcOpen.clear();gMdOpen.clear();gUfPrev=gUf}
   gMapFl='';
   const fu=gFld(/^(UF|ESTADO)$/),fm=gFld(/MUNIC|CIDADE/);
   if(!fu)return'<div class="empty">Não encontrei o campo “UF” nas tarefas. Cadastre um campo chamado UF para ver o mapa.</div>';
