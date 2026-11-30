@@ -1400,15 +1400,17 @@ const concNew=x=>lconc()[x.m.id]!==concSig(x);
 function setConcLidas(){const v={};gConcAll().forEach(x=>v[x.m.id]=concSig(x));try{localStorage.setItem('fluxo-lconc:'+nk(user),JSON.stringify(v))}catch(e){}}
 function navLimpar(){const n=S.tasks.filter(movNew).length+gData().nb+gConcAll().filter(concNew).length;return `<button type="button" id="bnl" data-mvall title="Limpar notificações (zera os contadores)" aria-label="Limpar notificações"><i class="ni" aria-hidden="true">${ICO_LIMPAR}</i><span class="nl">Limpar notificações</span>${n?` <em class="nb">${n}</em>`:''}</button>`}
 let gQp='',gQSnap=null;const gQMd=new Set(),gQCc=new Set();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-qp]');if(b){gQp=gQp===b.dataset.qp?'':b.dataset.qp;gQMd.clear();gQCc.clear();render();return}
-  const md=e.target.closest('[data-qmd]');if(md){const k=md.dataset.qmd;gQMd.has(k)?gQMd.delete(k):gQMd.add(k);render();return}
-  const cc=e.target.closest('[data-qcc]');if(cc){const k=cc.dataset.qcc;gQCc.has(k)?gQCc.delete(k):gQCc.add(k);render();return}
-  if(gQp&&(e.target.closest('[data-qx]')||(e.target.closest('.qg')&&!e.target.closest('.qdet,.qb')))){gQp='';gQMd.clear();gQCc.clear();render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gQp&&gTab==='quem'){gQp='';gQMd.clear();gQCc.clear();render()}});
+function qUp(){const o=document.querySelector('.qg');if(!o){render();return}const sc=(o.querySelector('.qdet')||{}).scrollTop||0,t=document.createElement('template');t.innerHTML=gQuem().trim();const n=t.content.firstElementChild;n.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>openView(b.dataset.gv));o.replaceWith(n);qLay();const d=n.querySelector('.qdet');if(d)d.scrollTop=sc}
+function qClr(){if(!gQp)return;gQp='';gQMd.clear();gQCc.clear();qUp()}
+document.addEventListener('click',e=>{if(!document.querySelector('.qg'))return;const T=e.target,b=T.closest('[data-qp]');if(b){gQp=gQp===b.dataset.qp?'':b.dataset.qp;gQMd.clear();gQCc.clear();qUp();return}
+  const md=T.closest('[data-qmd]');if(md){const k=md.dataset.qmd;gQMd.has(k)?gQMd.delete(k):gQMd.add(k);qUp();return}
+  const cc=T.closest('[data-qcc]');if(cc){const k=cc.dataset.qcc;gQCc.has(k)?gQCc.delete(k):gQCc.add(k);qUp();return}
+  if(gQp&&(T.closest('[data-qx]')||!T.closest('.qdet,.qb,button,a,input,select,textarea,label,dialog,[role=dialog],header,nav,.tabs')))qClr()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gQp&&document.querySelector('.qg'))qClr()});
 function qLay(){const w=document.querySelector('.qbs');if(!w)return;const W=w.clientWidth;if(!W)return;
   const B=[...w.querySelectorAll('.qb')];if(!B.length)return;
   const key=W+'x'+innerHeight+'|'+B.map(b=>b.dataset.qp+b.style.getPropertyValue('--fs')).join(',');
-  if(window._qC&&window._qC.key===key){window._qC.p.forEach((p,i)=>{if(B[i]){B[i].style.left=p[0]+'px';B[i].style.top=p[1]+'px'}});w.style.height=window._qC.h+'px';w.style.setProperty('--k',window._qC.k);return}
+  const M=window._qM||(window._qM={}),C=M[key];if(C){C.p.forEach((p,i)=>{if(B[i]){B[i].style.left=p[0]+'px';B[i].style.top=p[1]+'px'}});w.style.height=C.h+'px';w.style.setProperty('--k',C.k);return}
   const H=Math.max(320,Math.floor(innerHeight-w.getBoundingClientRect().top-18)),rt=Math.min(3,Math.max(1,W/H));w.style.height=H+'px';
   const place=k=>{w.style.setProperty('--k',k);B.forEach(b=>{b.style.left='0px';b.style.top='0px'});
     const I=B.map((b,ix)=>({ix,w:b.offsetWidth,h:b.offsetHeight,n:+b.dataset.n})).sort((a,b)=>b.n-a.n||b.w-a.w),G=Math.round(6+k*2),P=[];
@@ -1422,7 +1424,7 @@ function qLay(){const w=document.querySelector('.qbs');if(!w)return;const W=w.cl
   if(R.bw>W||R.bh>H){k=Math.max(.5,k*Math.min(W/R.bw,H/R.bh)*.97);R=place(k)}
   const dx=(W-R.bw)/2-R.x0,dy=(H-R.bh)/2-R.y0,pos=[];
   R.P.forEach(p=>{const l=Math.round(p.x+dx),t=Math.round(p.y+dy);B[p.ix].style.left=l+'px';B[p.ix].style.top=t+'px';pos[p.ix]=[l,t]});
-  window._qC={key,p:pos,h:H,k}}
+  if(Object.keys(M).length>12)for(const x in M)delete M[x];M[key]={p:pos,h:H,k}}
 if(!window._qLayR){window._qLayR=1;addEventListener('resize',()=>{clearTimeout(window._qLayT);window._qLayT=setTimeout(qLay,80)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>qLay())}
 function gQuem(){
   const P=new Map();
@@ -1432,8 +1434,8 @@ function gQuem(){
   const T=S.tasks.filter(t=>t.status!=='done'&&t.status!=='fixo'&&t.fluxo.length&&gOk(t));
   const L=[...P].sort((a,b)=>lab(a[1]).localeCompare(lab(b[1]),'pt-BR')).map(([k,n])=>{const E=[];T.forEach(t=>holders(t).filter(h=>pkey(h.pessoa)===k).forEach(h=>E.push([t,h])));return{k,n,E}});
   if(!L.some(x=>x.k===gQp))gQp='';
-  const mx=Math.max(1,...L.map(x=>x.E.length));
-  if(!gQSnap){gQSnap=new Map();L.forEach(({k,E})=>{const r=E.length/mx;gQSnap.set(k,{n:E.length,fs:Math.round(15+r*26),col:`hsl(${Math.round(220*(1-r))} 72% 46%)`})})}
+  const mx=Math.max(1,...L.map(x=>x.E.length)),av=L.length?L.reduce((a,x)=>a+x.E.length,0)/L.length:0;
+  if(!gQSnap){gQSnap=new Map();L.forEach(({k,E})=>{const v=E.length,r=v/mx,c=!av?0:v<=av?.5*v/av:mx>av?.5+.5*(v-av)/(mx-av):.5;gQSnap.set(k,{n:v,fs:Math.round(15+r*26),col:`hsl(${Math.round(220*(1-c))} 75% 44%)`})})}
   const bub=L.map(({k,n,E})=>{const z=gQSnap.get(k)||{n:E.length,fs:15,col:'hsl(220 72% 46%)'},fs=z.fs,col=z.col;
     return `<button type="button" class="qb${gQp?(gQp===k?' on':' dim'):''}" data-qp="${esc(k)}" aria-pressed="${gQp===k}" title="${esc(n)}: ${z.n} tarefa(s)" data-n="${z.n}" style="--fs:${fs}px;--bc:${col}"><b>${esc(lab(n))}</b><em>${z.n}</em></button>`}).join('');
   let det='';const sel=L.find(x=>x.k===gQp);

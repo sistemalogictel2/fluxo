@@ -1851,7 +1851,7 @@ main{scrollbar-gutter:stable;min-width:0}
 .qb b{font-size:.95rem;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #0006}
 .qb em{font-style:normal;font-size:.75rem;font-weight:700;background:#0003;border-radius:999px;padding:0 8px}
 .qb:hover,.qb:focus-visible{transform:scale(1.07)}
-.qb.dim{opacity:.3;filter:blur(1.5px) saturate(.6)}.qb.on{transform:scale(1.08);box-shadow:0 0 0 3px var(--tx),0 4px 14px color-mix(in srgb,var(--bc) 50%,transparent)}
+.qb.dim{opacity:.3}.qb.on{transform:scale(1.08);box-shadow:0 0 0 3px var(--tx),0 4px 14px color-mix(in srgb,var(--bc) 50%,transparent)}
 .qg.has .qbs{flex:1 1 55%}
 .qdet{flex:0 0 min(360px,42%);max-height:72vh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
 .qdet section>button.gmch{width:calc(100% - 10px);margin-left:10px}.qdet section>.gmmu{width:calc(100% - 22px);margin-left:22px}
