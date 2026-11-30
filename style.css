@@ -1870,3 +1870,10 @@ main{scrollbar-gutter:stable;min-width:0}
 
 .qdet{padding:0 0 10px}.qdet>section,.qdet>p{margin-left:12px;margin-right:12px}
 .qdet .qhd{position:sticky;top:0;z-index:3;background:linear-gradient(var(--s1),var(--s1)),var(--bg);margin:0;padding:10px 12px 6px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+
+/* Janelas (dialog): moldura e fundo fixos; só o conteúdo interno (.db/.vb/listas) rola */
+html:has(dialog[open]),body:has(dialog[open]){overflow:hidden!important;overscroll-behavior:none}
+dialog[open]{overflow:hidden!important}
+dialog[open]>form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:100%;overflow:hidden}
+dialog[open] .dh,dialog[open] .df{flex:none}
+dialog[open] .db,dialog[open] .vb{flex:1 1 auto;min-height:0;overflow-y:auto}
