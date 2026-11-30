@@ -1407,11 +1407,12 @@ document.addEventListener('click',e=>{if(!document.querySelector('.qg'))return;c
   const cc=T.closest('[data-qcc]');if(cc){const k=cc.dataset.qcc;gQCc.has(k)?gQCc.delete(k):gQCc.add(k);qUp();return}
   if(gQp&&(T.closest('[data-qx]')||!T.closest('.qdet,.qb,button,a,input,select,textarea,label,dialog,[role=dialog],header,nav,.tabs')))qClr()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gQp&&document.querySelector('.qg'))qClr()});
+function qDh(w,h){const d=w.parentNode.querySelector('.qdet');if(d){d.style.height=innerWidth>760?h+'px':'';d.style.maxHeight=innerWidth>760?'none':''}}
 function qLay(){const w=document.querySelector('.qbs');if(!w)return;const W=w.clientWidth;if(!W)return;
   const B=[...w.querySelectorAll('.qb')];if(!B.length)return;
   const key=W+'x'+innerHeight+'|'+B.map(b=>b.dataset.qp+b.style.getPropertyValue('--fs')).join(',');
-  const M=window._qM||(window._qM={}),C=M[key];if(C){C.p.forEach((p,i)=>{if(B[i]){B[i].style.left=p[0]+'px';B[i].style.top=p[1]+'px'}});w.style.height=C.h+'px';w.style.setProperty('--k',C.k);return}
-  const H=Math.max(320,Math.floor(innerHeight-w.getBoundingClientRect().top-18)),rt=Math.min(3,Math.max(1,W/H));w.style.height=H+'px';
+  const M=window._qM||(window._qM={}),C=M[key];if(C){C.p.forEach((p,i)=>{if(B[i]){B[i].style.left=p[0]+'px';B[i].style.top=p[1]+'px'}});w.style.height=C.h+'px';qDh(w,C.h);w.style.setProperty('--k',C.k);return}
+  const H=Math.max(320,Math.floor(innerHeight-w.getBoundingClientRect().top-18)),rt=Math.min(3,Math.max(1,W/H));w.style.height=H+'px';qDh(w,H);
   const place=k=>{w.style.setProperty('--k',k);B.forEach(b=>{b.style.left='0px';b.style.top='0px'});
     const I=B.map((b,ix)=>({ix,w:b.offsetWidth,h:b.offsetHeight,n:+b.dataset.n})).sort((a,b)=>b.n-a.n||b.w-a.w),G=Math.round(6+k*2),P=[];
     I.forEach(it=>{let ok=false,x=0,y=0;for(let t=0;t<6000;t++){const an=t*.3,rd=t*.6;x=W/2+Math.cos(an)*rd*rt-it.w/2;y=Math.sin(an)*rd-it.h/2;if(x<0||x+it.w>W)continue;if(!P.some(p=>x<p.x+p.w+G&&x+it.w+G>p.x&&y<p.y+p.h+G&&y+it.h+G>p.y)){ok=true;break}}
@@ -1443,7 +1444,7 @@ function gQuem(){
     const mcol=i=>i==='_'?'var(--mu)':`var(--m${Math.max(0,(S.medicoes||[]).findIndex(c=>c.id===i))%6})`;
     const body=[...G].sort((a,b)=>a[1].n.localeCompare(b[1].n,'pt-BR')).map(([mi,o])=>{const op=gQMd.has(mi),tot=[...o.k.values()].reduce((a,x)=>a+x.length,0);
       return `<section style="--mc:${mcol(mi)}"><button type="button" class="gmmh" data-qmd="${esc(mi)}" aria-expanded="${op}"><span>${op?'▾':'▸'}</span><span>${esc(o.n)}</span><small>${tot}</small></button>${!op?'':[...o.k].sort((a,b)=>a[0].localeCompare(b[0],'pt-BR')).map(([cn,Q])=>{const kk=mi+'|'+cn,oc=gQCc.has(kk);return `<button type="button" class="gmch" data-qcc="${esc(kk)}" aria-expanded="${oc}"><span>${oc?'▾':'▸'}</span><span>${esc(cn)}</span><small>${Q.length}</small></button>${oc?Q.map(([t,h])=>`<button type="button" class="gmmu" data-gv="${t.id}" title="Abrir a tarefa"><span>${esc(nome(t))}</span> <small>${esc(h.etapa||'—')}</small></button>`).join(''):''}`}).join('')}</section>`}).join('');
-    det=`<aside class="qdet"><div class="gmhd"><small>${esc(lab(sel.n))}</small><button type="button" class="btn" data-qx>← Todos</button></div><div class="gmbig"><b>${sel.E.length}</b><span>tarefa(s)</span></div>${body||'<p class="hint">Sem tarefa agora.</p>'}</aside>`}
+    det=`<aside class="qdet"><div class="qhd"><div class="gmhd"><small>${esc(lab(sel.n))}</small><button type="button" class="btn" data-qx>← Todos</button></div><div class="gmbig"><b>${sel.E.length}</b><span>tarefa(s)</span></div></div>${body||'<p class="hint">Sem tarefa agora.</p>'}</aside>`}
   requestAnimationFrame(qLay);
   return `<section class="qg${sel?' has':''}" aria-label="Quem está com o quê?">${L.length?`<div class="qbs">${bub}</div>${det}`:'<div class="empty">Nenhum funcionário nos fluxos ainda.</div>'}</section>`;
 }
