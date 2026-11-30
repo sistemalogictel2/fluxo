@@ -1398,7 +1398,7 @@ function gConcAll(){return (S.concessionarias||[]).map(m=>{const{no}=concItens(m
 const lconc=()=>{try{return JSON.parse(localStorage.getItem('fluxo-lconc:'+nk(user))||'{}')||{}}catch(e){return{}}};
 const concNew=x=>lconc()[x.m.id]!==concSig(x);
 function setConcLidas(){const v={};gConcAll().forEach(x=>v[x.m.id]=concSig(x));try{localStorage.setItem('fluxo-lconc:'+nk(user),JSON.stringify(v))}catch(e){}}
-function navLimpar(){const n=S.tasks.filter(movNew).length+gData().nb+gConcAll().filter(concNew).length;return `<button type="button" class="btn" id="bnl" data-mvall title="Limpar notificações (zera os contadores)" aria-label="Limpar notificações"><i class="ni" aria-hidden="true">${ICO_LIMPAR}</i><span class="nl">Limpar notificações</span>${n?` <em class="nb">${n}</em>`:''}</button>`}
+function navLimpar(){const n=S.tasks.filter(movNew).length+gData().nb+gConcAll().filter(concNew).length;return `<button type="button" class="btn" id="bnl" data-mvall title="Limpar notificações (zera os contadores)" aria-label="Limpar notificações"><i class="ni" aria-hidden="true">${ICO_LIMPAR}</i>${n?` <em class="nb">${n}</em>`:''}</button>`}
 let gQp='',gQSnap=null;const gQMd=new Set(),gQCc=new Set();
 function qUp(){const o=document.querySelector('.qg');if(!o){render();return}const sc=(o.querySelector('.qdet')||{}).scrollTop||0,t=document.createElement('template');t.innerHTML=gQuem().trim();const n=t.content.firstElementChild;n.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>openView(b.dataset.gv));o.replaceWith(n);qLay();const d=n.querySelector('.qdet');if(d)d.scrollTop=sc}
 function qClr(){if(!gQp)return;gQp='';gQMd.clear();gQCc.clear();qUp()}
