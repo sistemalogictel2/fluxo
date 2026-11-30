@@ -1828,8 +1828,6 @@ main{scrollbar-gutter:stable;min-width:0}
 .vezr .tag.vez,.card .vezr .tag.vez{margin:0 auto}
 
 /* Botão Limpar notificações: ícone no padrão do menu lateral */
-.btn[data-mvall]{display:inline-flex;align-items:center;gap:7px}
-.btn[data-mvall] svg{width:18px;height:18px;flex:none}
 
 /* Quem está com o quê? */
 .qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;align-items:start;padding:4px 0 16px}
@@ -1845,3 +1843,17 @@ main{scrollbar-gutter:stable;min-width:0}
 .qe .qt{font-weight:700}
 .qe .qs{color:var(--mu)}
 .qv{color:var(--mu);font-size:.82rem;padding:2px 4px}
+
+/* Quem está com o quê? — bolhas */
+.qg{display:flex;gap:16px;align-items:flex-start;padding:4px 0 16px}
+.qbs{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;align-content:flex-start;padding:8px}
+.qb{width:var(--sz);height:var(--sz);border-radius:50%;border:2px solid color-mix(in srgb,var(--bc) 60%,#fff);background:radial-gradient(circle at 30% 28%,color-mix(in srgb,var(--bc) 70%,#fff),var(--bc));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font:inherit;box-shadow:0 4px 14px color-mix(in srgb,var(--bc) 40%,transparent);transition:transform .15s,opacity .2s,filter .2s;padding:4px;overflow:hidden}
+.qb b{font-size:.95rem;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #0006}
+.qb em{font-style:normal;font-size:.75rem;font-weight:700;background:#0003;border-radius:999px;padding:0 8px}
+.qb:hover,.qb:focus-visible{transform:scale(1.07)}
+.qb.dim{opacity:.3;filter:blur(1.5px) saturate(.6)}.qb.on{transform:scale(1.08);box-shadow:0 0 0 3px var(--tx),0 4px 14px color-mix(in srgb,var(--bc) 50%,transparent)}
+.qg.has .qbs{flex:1 1 55%}
+.qdet{flex:0 0 min(360px,42%);max-height:72vh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
+.qdet section>button.gmch{width:calc(100% - 10px);margin-left:10px}.qdet section>.gmmu{width:calc(100% - 22px);margin-left:22px}
+.qdet button.gmch{display:flex;align-items:center;gap:6px;text-align:left;font-family:inherit;background:none;border:0;border-left:2px solid var(--mc);cursor:pointer;margin:2px 0}.qdet button.gmch small{margin-left:auto;opacity:.8}.qdet button.gmch:hover{background:var(--ov)}
+@media(max-width:760px){.qg.has{flex-direction:column}.qdet{flex-basis:auto;width:100%;max-height:none}}

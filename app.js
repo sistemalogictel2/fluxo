@@ -97,8 +97,8 @@ const snap=t=>{const A=act(t);return{k:A.map(f=>f.id+'@'+pkey(f.pessoa)).join('|
 const mvBadge=()=>{if(!isAdm())return'';const n=S.tasks.filter(movNew).length;return n?` <em class="nb" aria-label="${n} tarefa(s) mudaram de posto">${n}</em>`:''};
 const mvRows=(L,max)=>L.slice(0,max).map(t=>{const m=t.mov;return `<div class="gs-row" style="--c:${corOf(t)}"><button type="button" class="gm" data-gv="${t.id}"><b>${esc(nome(t))}</b><small>${esc(movLine(m))} · há ${ago(m.t)}${m.por?' · por '+esc(shortName(m.por)):''}</small></button><span class="tag mv">${movTag(m)}</span></div>`}).join('')+(L.length>max?`<p class="hint">+ ${L.length-max} na aba Todas as tarefas.</p>`:'');
 function mvSec(max){const L=S.tasks.filter(movNew).sort((a,b)=>b.mov.t-a.mov.t);if(!L.length)return'';
-  return `<section class="gs-sec mvbar" aria-label="Tarefas que mudaram de posto"><div class="mvh"><h3>🔔 Mudaram de posto <em>${L.length}</em></h3><button type="button" class="btn" data-mvall title="Limpar todas as notificações" aria-label="Limpar todas as notificações">${ICO_LIMPAR}<span>Limpar todas</span></button></div>${mvRows(L,max)}</section>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-mvall]')){setVisto(S.tasks.filter(movNew).map(t=>t.id));setLidas(gData().ids);render();toast('Notificações limpas')}});
+  return `<section class="gs-sec mvbar" aria-label="Tarefas que mudaram de posto"><div class="mvh"><h3>🔔 Mudaram de posto <em>${L.length}</em></h3></div>${mvRows(L,max)}</section>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-mvall]')){setVisto(S.tasks.filter(movNew).map(t=>t.id));setLidas(gData().ids);setConcLidas();render();toast('Notificações limpas')}});
 const _sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICO_LIMPAR=_sv('<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>');
 const NI={gestao:_sv('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/><path d="M15 8h4v4"/>'),painel:_sv('<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1.5 1.5L7 4.5M3 12l1.5 1.5L7 10.5M3 18l1.5 1.5L7 16.5"/>'),tarefa:_sv('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6V6H9z"/><path d="M9 12h6M9 16h4"/>'),equipe:_sv('<circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c0-4 3.1-6.5 7-6.5s7 2.5 7 6.5"/><path d="m16.5 3.5 1.2 1.2 2.3-2.4"/>'),medicao:_sv('<path d="M3 17 17 3l4 4L7 21Z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>'),med:_sv('<path d="M3 21h18M5 21V8l7-4.5L19 8v13"/><path d="M9 21v-5h6v5M9 11h.01M12 11h.01M15 11h.01"/>'),admin:_sv('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),guia:_sv('<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M4 21.5V4.5M9 7h7"/>')};
@@ -289,9 +289,9 @@ function render(){NMC=null;fxView();
   const _fe=document.activeElement,_fv=_fe&&_fe.matches&&_fe.matches(':focus-visible')&&_fe.closest('header.sb nav')?_fe.dataset.v:null;
   const _xp=!!document.querySelector('header.sb.xp'),_mc=document.querySelector('.msb .msc'),_msT=_mc?{l:_mc.scrollLeft,c:[..._mc.querySelectorAll('.msl')].map(x=>x.scrollTop)}:null;
   $('#app').innerHTML=`<header class="sb"><div class="logo">Flu<b>xo</b></div><span class="sbl">Menu</span>
-  <nav aria-label="Telas">${NAV.filter(([v])=>allowed(v)).map(([v,l])=>`<button data-v="${v}" aria-label="${v==='painel'&&!isAdm()?'Minhas tarefas':l}" title="${v==='painel'&&!isAdm()?'Minhas tarefas':l}" ${v==='medicao'?`aria-haspopup="dialog" aria-expanded="${MEDOPEN}" class="${MEDOPEN?'on':''}"`:view===v?'aria-current="page"':''}><i class="ni" aria-hidden="true">${NI[v]||''}</i><span class="nl">${v==='painel'&&!isAdm()?'Minhas tarefas':l}</span>${v==='gestao'?gBadge():''}${v==='tarefa'?mvBadge():''}</button>`).join('')}</nav>
+  <nav aria-label="Telas">${NAV.filter(([v])=>allowed(v)).map(([v,l])=>`<button data-v="${v}" aria-label="${v==='painel'&&!isAdm()?'Minhas tarefas':l}" title="${v==='painel'&&!isAdm()?'Minhas tarefas':l}" ${v==='medicao'?`aria-haspopup="dialog" aria-expanded="${MEDOPEN}" class="${MEDOPEN?'on':''}"`:view===v?'aria-current="page"':''}><i class="ni" aria-hidden="true">${NI[v]||''}</i><span class="nl">${v==='painel'&&!isAdm()?'Minhas tarefas':l}</span>${v==='gestao'?gBadge():''}${v==='tarefa'?mvBadge():''}</button>`).join('')}${isAdm()?navLimpar():''}</nav>
   <div class="sp"></div><span class="status" id="fs" role="status">${esc(stText())}</span>
-  <span class="ap" role="group" aria-label="Aparência"><button class="btn" id="bt" title="Trocar tema (tecla T)" aria-label="Tema ${THEMES.find(x=>x[0]===themeOf())[1]}. Trocar tema">◐</button><button class="btn" id="bf" title="Tela cheia" aria-label="Alternar tela cheia">⛶</button>${isAdm()?`<button class="btn" id="bnl" data-mvall title="Limpar todas as notificações" aria-label="Limpar todas as notificações">🔔${S.tasks.filter(movNew).length?` <em class="nb">${S.tasks.filter(movNew).length}</em>`:''}</button>`:''}</span>
+  <span class="ap" role="group" aria-label="Aparência"><button class="btn" id="bt" title="Trocar tema (tecla T)" aria-label="Tema ${THEMES.find(x=>x[0]===themeOf())[1]}. Trocar tema">◐</button><button class="btn" id="bf" title="Tela cheia" aria-label="Alternar tela cheia">⛶</button></span>
   <button class="btn pri" id="bn" ${isAdm()?'':'hidden'} title="Nova tarefa (tecla N)">+ Nova tarefa</button><button class="btn" id="bo" aria-label="Sair de ${esc(user)}">Sair</button></header>
   <div class="stk"><div class="top">${hero()}
   <div class="kpis" role="group" aria-label="Segmentar por situação">${kp('open',open,'em aberto')}${kp('late',B.filter(late).length,'atrasadas')}${kp('done',B.filter(t=>t.status==='done').length,'concluídas')}</div></div>${['guia','med','gestao'].includes(view)?'':bar()}</div>
@@ -353,7 +353,7 @@ function bind(){
   if(isAdm())document.querySelectorAll('[data-mx]').forEach(b=>dbl(b,()=>{view='med';ANIM=true;render();openConcItens(b.dataset.mx)}));
   document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{const k=b.dataset.cx;colOpen=colNow===k?null:k;ANIM=true;render()});
   document.querySelectorAll('.pcap[data-tp]').forEach(b=>b.onclick=()=>openTP(b.dataset.pk,b.dataset.tp));
-  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='medicao'){window._xpLock=true;const h=b.closest('header.sb');if(h)h.classList.remove('xp');setMed(!MEDOPEN);return}MEDOPEN=false;if(b.dataset.v==='gestao'&&view!=='gestao'){gTab='graf';gCh='map';gMore=false;gCcOpen.clear();gMdOpen.clear()}view=b.dataset.v;ANIM=true;render()});
+  document.querySelectorAll('nav button[data-v]').forEach(b=>b.onclick=()=>{if(b.dataset.v==='medicao'){window._xpLock=true;const h=b.closest('header.sb');if(h)h.classList.remove('xp');setMed(!MEDOPEN);return}MEDOPEN=false;if(b.dataset.v==='gestao'&&view!=='gestao'){gTab='graf';gCh='map';gMore=false;gCcOpen.clear();gMdOpen.clear()}view=b.dataset.v;ANIM=true;render()});
   $('#bn').onclick=()=>openTask();$('#bt').onclick=cycTheme;
    const bindMultiFilter=(w,sep,apply)=>{const id=w.dataset.mf,dp=w.querySelector('.gmdp')||document.querySelector('body>.gmdp[data-mf="'+id+'"]');
     w.querySelector('.gmb').onclick=e=>{e.stopPropagation();gMfOpen=gMfOpen===id?'':id;render()};if(!dp)return;
@@ -1393,20 +1393,38 @@ function gData(fl){
   const ids=[...new Set([...A,...X,...Pp,...sem].map(r=>r.t.id))],lv=lidas();
   return{R,atr:A,prox:X,par:Pp,sem,cob,n:ids.length,ids,nb:ids.filter(i=>!lv[i]).length};
 }
+const concSig=x=>x.no+'|'+x.d+'|'+x.tot+'|'+(x.m.prazo||'');
+function gConcAll(){return (S.concessionarias||[]).map(m=>{const{no}=concItens(m),tot=(m.itens||[]).length,d=concItens(m).ok.filter(x=>x.t.every(t=>t.status==='done')).length;return{m,no:no.length,d,tot,dd:m.prazo?dias(m.prazo,today()):null}}).filter(x=>x.tot&&x.d<x.tot&&(x.no||(x.dd!==null&&x.dd<=7)))}
+const lconc=()=>{try{return JSON.parse(localStorage.getItem('fluxo-lconc:'+nk(user))||'{}')||{}}catch(e){return{}}};
+const concNew=x=>lconc()[x.m.id]!==concSig(x);
+function setConcLidas(){const v={};gConcAll().forEach(x=>v[x.m.id]=concSig(x));try{localStorage.setItem('fluxo-lconc:'+nk(user),JSON.stringify(v))}catch(e){}}
+function navLimpar(){const n=S.tasks.filter(movNew).length+gData().nb+gConcAll().filter(concNew).length;return `<button type="button" id="bnl" data-mvall title="Limpar notificações (zera os contadores)" aria-label="Limpar notificações"><i class="ni" aria-hidden="true">${ICO_LIMPAR}</i><span class="nl">Limpar notificações</span>${n?` <em class="nb">${n}</em>`:''}</button>`}
+let gQp='';const gQMd=new Set(),gQCc=new Set();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qp]');if(b){gQp=gQp===b.dataset.qp?'':b.dataset.qp;gQMd.clear();gQCc.clear();render();return}
+  const md=e.target.closest('[data-qmd]');if(md){const k=md.dataset.qmd;gQMd.has(k)?gQMd.delete(k):gQMd.add(k);render();return}
+  const cc=e.target.closest('[data-qcc]');if(cc){const k=cc.dataset.qcc;gQCc.has(k)?gQCc.delete(k):gQCc.add(k);render();return}
+  if(gQp&&(e.target.closest('[data-qx]')||(e.target.closest('.qg')&&!e.target.closest('.qdet,.qb')))){gQp='';gQMd.clear();gQCc.clear();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gQp&&gTab==='quem'){gQp='';gQMd.clear();gQCc.clear();render()}});
 function gQuem(){
   const P=new Map();
   S.tasks.forEach(t=>t.fluxo.forEach(f=>{if(!f.pessoa||f.pessoa==='Sem responsável')return;const k=pkey(f.pessoa);if(!P.has(k)){const c=contactFor(f.pessoa);P.set(k,String(c?c.nome:f.pessoa).trim())}}));
   const cnt=new Map();P.forEach(n=>{const k=nk(fn1(n));cnt.set(k,(cnt.get(k)||0)+1)});
   const lab=n=>{const w=n.split(/\s+/);return cnt.get(nk(w[0]))>1&&w.length>1?w[0]+' '+w[w.length-1]:w[0]};
   const T=S.tasks.filter(t=>t.status!=='done'&&t.status!=='fixo'&&t.fluxo.length&&gOk(t));
-  const cards=[...P].sort((a,b)=>lab(a[1]).localeCompare(lab(b[1]),'pt-BR')).map(([k,n])=>{
-    const E=[];T.forEach(t=>holders(t).filter(h=>pkey(h.pessoa)===k).forEach(h=>E.push([t,h])));
-    const body=E.map(([t,h])=>{const y=tipoOf(t),c=concOf(y),m=c?medNm(c.medicao):'';
-      return `<button type="button" class="qe" style="--c:${corOf(t)}" data-gv="${t.id}" title="Abrir a tarefa"><span class="qm">${esc(m||'Sem medição')}</span><span class="qc">${esc(c?c.nome:(y?y.nome:'Sem concessionária'))}</span><span class="qt">${esc(nome(t))}</span><span class="qs">${esc(h.etapa||'—')}</span></button>`}).join('');
-    return `<article class="qp${E.length?'':' qz'}"><b class="qn">${esc(lab(n))}<em>${E.length}</em></b>${body||'<span class="qv">Sem tarefa agora</span>'}</article>`}).join('');
-  return `<section class="qg" aria-label="Quem está com o quê?">${cards||'<div class="empty">Nenhum funcionário nos fluxos ainda.</div>'}</section>`;
+  const L=[...P].sort((a,b)=>lab(a[1]).localeCompare(lab(b[1]),'pt-BR')).map(([k,n])=>{const E=[];T.forEach(t=>holders(t).filter(h=>pkey(h.pessoa)===k).forEach(h=>E.push([t,h])));return{k,n,E}});
+  if(!L.some(x=>x.k===gQp))gQp='';
+  const mx=Math.max(1,...L.map(x=>x.E.length));
+  const bub=L.map(({k,n,E})=>{const r=E.length/mx,sz=Math.round(84+r*66),col=`hsl(${Math.round(220*(1-r))} 72% 46%)`;
+    return `<button type="button" class="qb${gQp?(gQp===k?' on':' dim'):''}" data-qp="${esc(k)}" aria-pressed="${gQp===k}" title="${esc(n)}: ${E.length} tarefa(s)" style="--sz:${sz}px;--bc:${col}"><b>${esc(lab(n))}</b><em>${E.length}</em></button>`}).join('');
+  let det='';const sel=L.find(x=>x.k===gQp);
+  if(sel){const G=new Map();sel.E.forEach(([t,h])=>{const y=tipoOf(t),c=concOf(y),mi=c&&c.medicao?c.medicao:'_',mn=c?medNm(c.medicao):'Sem medição',cn=c?c.nome:(y?y.nome:'Sem concessionária');if(!G.has(mi))G.set(mi,{n:mn||'Sem medição',k:new Map()});const o=G.get(mi);if(!o.k.has(cn))o.k.set(cn,[]);o.k.get(cn).push([t,h])});
+    const mcol=i=>i==='_'?'var(--mu)':`var(--m${Math.max(0,(S.medicoes||[]).findIndex(c=>c.id===i))%6})`;
+    const body=[...G].sort((a,b)=>a[1].n.localeCompare(b[1].n,'pt-BR')).map(([mi,o])=>{const op=gQMd.has(mi),tot=[...o.k.values()].reduce((a,x)=>a+x.length,0);
+      return `<section style="--mc:${mcol(mi)}"><button type="button" class="gmmh" data-qmd="${esc(mi)}" aria-expanded="${op}"><span>${op?'▾':'▸'}</span><span>${esc(o.n)}</span><small>${tot}</small></button>${!op?'':[...o.k].sort((a,b)=>a[0].localeCompare(b[0],'pt-BR')).map(([cn,Q])=>{const kk=mi+'|'+cn,oc=gQCc.has(kk);return `<button type="button" class="gmch" data-qcc="${esc(kk)}" aria-expanded="${oc}"><span>${oc?'▾':'▸'}</span><span>${esc(cn)}</span><small>${Q.length}</small></button>${oc?Q.map(([t,h])=>`<button type="button" class="gmmu" data-gv="${t.id}" title="Abrir a tarefa"><span>${esc(nome(t))}</span> <small>${esc(h.etapa||'—')}</small></button>`).join(''):''}`}).join('')}</section>`}).join('');
+    det=`<aside class="qdet"><div class="gmhd"><small>${esc(lab(sel.n))}</small><button type="button" class="btn" data-qx>← Todos</button></div><div class="gmbig"><b>${sel.E.length}</b><span>tarefa(s)</span></div>${body||'<p class="hint">Sem tarefa agora.</p>'}</aside>`}
+  return `<section class="qg${sel?' has':''}" aria-label="Quem está com o quê?">${L.length?`<div class="qbs">${bub}</div>${det}`:'<div class="empty">Nenhum funcionário nos fluxos ainda.</div>'}</section>`;
 }
-const gBadge=()=>{if(!isAdm())return'';const n=gData().nb;return n?` <em class="nb" aria-label="${n} pendências">${n}</em>`:''};
+const gBadge=()=>{if(!isAdm())return'';const n=gData().nb+gConcAll().filter(concNew).length;return n?` <em class="nb" aria-label="${n} pendências">${n}</em>`:''};
 /* ---------- Resumo executivo da Gestão ---------- */
 const ICO_BROOM='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v6.5"/><path d="M8.5 9h7l2.5 12h-12z"/><path d="M9.8 14l-.6 7M12 14v7M14.2 14l.6 7"/></svg>';
 let gMore=false,gK='',gR={fu:'',st:'',pa:''};
@@ -1519,7 +1537,7 @@ function gestaoView(){
   const nmov=S.tasks.filter(movNew).length,mov=mvSec(40)||'<div class="empty">Nenhuma tarefa mudou de posto recentemente ✔</div>';
   const K=(n,l,hot,go)=>`<button type="button" class="gs-k${hot&&n?' hot':''}" data-gk="${go}"><b data-cu>${n}</b><span>${l}</span></button>`;
   const KP4=()=>K(G.atr.length,'atrasadas',1,'acao|atr')+K(G.prox.length,'vencem em até 2 dias',0,'acao|prox')+K(G.par.length,'paradas há 3+ dias',0,'acao|par')+K(M.reduce((a,x)=>a+x.no,0),'itens de concessionária sem tarefa',1,'med|');
-  const GT=[['graf','Mapa e medições'],['quem','Quem está com o quê?'],['res','Resumo'],['acao','Ação agora',G.nb,1],['med','Concessionárias',M.length],['mov','Mudaram de posto',nmov,1],['hist','Histórico de atualizações',0]];
+  const GT=[['graf','Mapa e medições'],['quem','Quem está com o quê?'],['res','Resumo'],['acao','Ação agora',G.nb,1],['med','Concessionárias',M.filter(concNew).length],['mov','Mudaram de posto',nmov,1],['hist','Histórico de atualizações',0]];
   if(!GT.some(x=>x[0]===gTab))gTab='graf';
   const gcp=(()=>{
     const ST=[['todo','A iniciar','#8ea4cf'],['doing','Em andamento','#f2c14e'],['wait','Aguardando','#c4a5f5'],['done','Concluídas','#2fb59f']],
@@ -1563,7 +1581,7 @@ function gestaoView(){
     const ST2=ST.map(([k,l,c])=>`<span style="--c:${c}"><i></i>${l} <b>${T.filter(t=>t.status===k).length}</b></span>`).join('');
     return `<section class="gcp gsx${gFOpen?' gfo':''}" aria-label="Gráficos">${chBar}<div class="gsy"><div class="gsc"><i>1</i><span>Quanto está em jogo</span>${vpTxt?`<b class="gv">${vpTxt}</b><small>valor total dos projetos${gSel||gLog||gVt||gUf||gMun||gTk||gCn||gTar?' (filtrado)':''}</small>`:'<b>—</b><small>sem valores cadastrados</small>'}</div><div class="gsc"><i>2</i><span>Quantas tarefas</span><b data-cu>${tot}</b><small>tarefas nas medições</small><div class="gst">${ST2}</div></div><div class="gsc"><i>3</i><span>Como estão andando</span><b>${pct}% <small>concluído</small></b><div class="gpb"><u style="width:${pct}%"></u></div><small>${tot-dn} em andamento ou a fazer · ${dn} concluída(s)</small></div></div><div class="gcc"><div class="gcap"><i>4</i>Onde estão as tarefas<small>${gCh==='map'?'clique num estado para detalhar · 2 cliques num município abrem o card':'colunas por medição e status'}</small></div><div class="gbd">${gCh==='map'?'':leg}${gBody2}</div></div></section>`})();
   return `<div class="admin"><div class="gs-k4"${gTab==='res'||gTab==='graf'||gTab==='quem'?' hidden':''}>${KP4()}</div>
-  <div class="tabs" role="tablist" aria-label="Gestão">${GT.map(([k,l,n,h])=>`<button type="button" role="tab" aria-selected="${gTab===k}" data-gt="${k}">${l}${n?` <em${h?' class="hot"':''}>${n}</em>`:''}</button>`).join('')}${nmov||G.nb?`<button type="button" class="btn mvtop" data-mvall title="Limpar notificações (zera os contadores)" aria-label="Limpar notificações">${ICO_LIMPAR}<span>Limpar notificações</span></button>`:''}</div>
+  <div class="tabs" role="tablist" aria-label="Gestão">${GT.map(([k,l,n,h])=>`<button type="button" role="tab" aria-selected="${gTab===k}" data-gt="${k}">${l}${n?` <em${h?' class="hot"':''}>${n}</em>`:''}</button>`).join('')}</div>
   <div role="tabpanel">${gTab==='res'?gResumo():gTab==='graf'?gcp:gTab==='quem'?gQuem():gTab==='acao'?acao:gTab==='med'?med:gTab==='hist'?gHist():mov}</div></div>`;
 }
 
