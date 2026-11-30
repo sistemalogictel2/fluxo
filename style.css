@@ -1826,3 +1826,7 @@ main{scrollbar-gutter:stable;min-width:0}
 .card.co .cr.px{display:none}
 .vezr{display:flex;justify-content:center;width:100%;margin:6px 0 2px}
 .vezr .tag.vez,.card .vezr .tag.vez{margin:0 auto}
+
+/* Botão Limpar notificações: ícone no padrão do menu lateral */
+.btn[data-mvall]{display:inline-flex;align-items:center;gap:7px}
+.btn[data-mvall] svg{width:18px;height:18px;flex:none}

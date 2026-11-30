@@ -85,6 +85,9 @@ const MOV_DIAS=7;
 let _vc=null,_vk='';
 const vistos=()=>{const k='fluxo-vistos:'+nk(user);if(_vc&&_vk===k)return _vc;_vk=k;try{_vc=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){_vc={}}return _vc};
 function setVisto(ids){const v=vistos();ids.forEach(i=>{const t=S.tasks.find(x=>x.id===i);if(t&&t.mov)v[i]=t.mov.t});Object.keys(v).forEach(k=>{if(!S.tasks.some(x=>x.id===k))delete v[k]});try{localStorage.setItem(_vk,JSON.stringify(v))}catch(e){}}
+let _ldc=null,_ldk='';
+const lidas=()=>{const k='fluxo-lidas:'+nk(user);if(_ldc&&_ldk===k)return _ldc;_ldk=k;try{_ldc=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){_ldc={}}return _ldc};
+function setLidas(ids){const v={};ids.forEach(i=>v[i]=1);_ldc=v;_ldk='fluxo-lidas:'+nk(user);try{localStorage.setItem(_ldk,JSON.stringify(v))}catch(e){}}
 const movNew=t=>isAdm()&&!!t.mov&&t.mov.por!==user&&Date.now()-t.mov.t<MOV_DIAS*864e5&&t.mov.t>(vistos()[t.id]||0);
 const ago=ts=>{const m=Math.max(0,Math.floor((Date.now()-ts)/6e4));return m<1?'agora':m<60?m+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' d'};
 const ppShort=x=>String(x||'').includes(',')?String(x):shortName(x);
@@ -94,9 +97,10 @@ const snap=t=>{const A=act(t);return{k:A.map(f=>f.id+'@'+pkey(f.pessoa)).join('|
 const mvBadge=()=>{if(!isAdm())return'';const n=S.tasks.filter(movNew).length;return n?` <em class="nb" aria-label="${n} tarefa(s) mudaram de posto">${n}</em>`:''};
 const mvRows=(L,max)=>L.slice(0,max).map(t=>{const m=t.mov;return `<div class="gs-row" style="--c:${corOf(t)}"><button type="button" class="gm" data-gv="${t.id}"><b>${esc(nome(t))}</b><small>${esc(movLine(m))} · há ${ago(m.t)}${m.por?' · por '+esc(shortName(m.por)):''}</small></button><span class="tag mv">${movTag(m)}</span></div>`}).join('')+(L.length>max?`<p class="hint">+ ${L.length-max} na aba Todas as tarefas.</p>`:'');
 function mvSec(max){const L=S.tasks.filter(movNew).sort((a,b)=>b.mov.t-a.mov.t);if(!L.length)return'';
-  return `<section class="gs-sec mvbar" aria-label="Tarefas que mudaram de posto"><div class="mvh"><h3>🔔 Mudaram de posto <em>${L.length}</em></h3><button type="button" class="btn" data-mvall title="Limpar todas as notificações">🗑 Limpar todas</button></div>${mvRows(L,max)}</section>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-mvall]')){setVisto(S.tasks.filter(movNew).map(t=>t.id));render();toast('Notificações limpas')}});
+  return `<section class="gs-sec mvbar" aria-label="Tarefas que mudaram de posto"><div class="mvh"><h3>🔔 Mudaram de posto <em>${L.length}</em></h3><button type="button" class="btn" data-mvall title="Limpar todas as notificações" aria-label="Limpar todas as notificações">${ICO_LIMPAR}<span>Limpar todas</span></button></div>${mvRows(L,max)}</section>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-mvall]')){setVisto(S.tasks.filter(movNew).map(t=>t.id));setLidas(gData().ids);render();toast('Notificações limpas')}});
 const _sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICO_LIMPAR=_sv('<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>');
 const NI={gestao:_sv('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/><path d="M15 8h4v4"/>'),painel:_sv('<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1.5 1.5L7 4.5M3 12l1.5 1.5L7 10.5M3 18l1.5 1.5L7 16.5"/>'),tarefa:_sv('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6V6H9z"/><path d="M9 12h6M9 16h4"/>'),equipe:_sv('<circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c0-4 3.1-6.5 7-6.5s7 2.5 7 6.5"/><path d="m16.5 3.5 1.2 1.2 2.3-2.4"/>'),medicao:_sv('<path d="M3 17 17 3l4 4L7 21Z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>'),med:_sv('<path d="M3 21h18M5 21V8l7-4.5L19 8v13"/><path d="M9 21v-5h6v5M9 11h.01M12 11h.01M15 11h.01"/>'),admin:_sv('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),guia:_sv('<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M4 21.5V4.5M9 7h7"/>')};
 function clkH(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `<b>${p(d.getHours())}<i>:</i>${p(d.getMinutes())}</b><small>${d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\./g,'')}</small>`}
 if(!window._clkT)window._clkT=setInterval(()=>{const e=document.getElementById('clk');if(e)e.innerHTML=clkH()},15000);
@@ -1378,9 +1382,10 @@ function gData(fl){
   const atr=R.filter(r=>r.d!==null&&r.d<0).sort((a,b)=>a.d-b.d),prox=R.filter(r=>r.d!==null&&r.d>=0&&r.d<=2).sort((a,b)=>a.d-b.d),
     par=R.filter(r=>r.p>=3&&!(r.d!==null&&r.d<0)).sort((a,b)=>b.p-a.p),sem=R.filter(r=>r.t.fluxo.some(f=>!f.pessoa||f.pessoa==='Sem responsável'));
   const cob=[...new Map([...atr,...prox,...par].filter(r=>isCob(r.t)).map(r=>[r.t.id,r])).values()],f=L=>L.filter(r=>!isCob(r.t)),A=f(atr),X=f(prox),Pp=f(par);
-  return{R,atr:A,prox:X,par:Pp,sem,cob,n:new Set([...A,...X,...Pp,...sem].map(r=>r.t.id)).size};
+  const ids=[...new Set([...A,...X,...Pp,...sem].map(r=>r.t.id))],lv=lidas();
+  return{R,atr:A,prox:X,par:Pp,sem,cob,n:ids.length,ids,nb:ids.filter(i=>!lv[i]).length};
 }
-const gBadge=()=>{if(!isAdm())return'';const n=gData().n;return n?` <em class="nb" aria-label="${n} pendências">${n}</em>`:''};
+const gBadge=()=>{if(!isAdm())return'';const n=gData().nb;return n?` <em class="nb" aria-label="${n} pendências">${n}</em>`:''};
 /* ---------- Resumo executivo da Gestão ---------- */
 const ICO_BROOM='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v6.5"/><path d="M8.5 9h7l2.5 12h-12z"/><path d="M9.8 14l-.6 7M12 14v7M14.2 14l.6 7"/></svg>';
 let gMore=false,gK='',gR={fu:'',st:'',pa:''};
@@ -1493,7 +1498,7 @@ function gestaoView(){
   const nmov=S.tasks.filter(movNew).length,mov=mvSec(40)||'<div class="empty">Nenhuma tarefa mudou de posto recentemente ✔</div>';
   const K=(n,l,hot,go)=>`<button type="button" class="gs-k${hot&&n?' hot':''}" data-gk="${go}"><b data-cu>${n}</b><span>${l}</span></button>`;
   const KP4=()=>K(G.atr.length,'atrasadas',1,'acao|atr')+K(G.prox.length,'vencem em até 2 dias',0,'acao|prox')+K(G.par.length,'paradas há 3+ dias',0,'acao|par')+K(M.reduce((a,x)=>a+x.no,0),'itens de concessionária sem tarefa',1,'med|');
-  const GT=[['graf','Mapa e medições'],['res','Resumo'],['acao','Ação agora',G.n,1],['med','Concessionárias',M.length],['mov','Mudaram de posto',nmov,1],['hist','Histórico de atualizações',0]];
+  const GT=[['graf','Mapa e medições'],['res','Resumo'],['acao','Ação agora',G.nb,1],['med','Concessionárias',M.length],['mov','Mudaram de posto',nmov,1],['hist','Histórico de atualizações',0]];
   if(!GT.some(x=>x[0]===gTab))gTab='graf';
   const gcp=(()=>{
     const ST=[['todo','A iniciar','#8ea4cf'],['doing','Em andamento','#f2c14e'],['wait','Aguardando','#c4a5f5'],['done','Concluídas','#2fb59f']],
@@ -1537,7 +1542,7 @@ function gestaoView(){
     const ST2=ST.map(([k,l,c])=>`<span style="--c:${c}"><i></i>${l} <b>${T.filter(t=>t.status===k).length}</b></span>`).join('');
     return `<section class="gcp gsx${gFOpen?' gfo':''}" aria-label="Gráficos">${chBar}<div class="gsy"><div class="gsc"><i>1</i><span>Quanto está em jogo</span>${vpTxt?`<b class="gv">${vpTxt}</b><small>valor total dos projetos${gSel||gLog||gVt||gUf||gMun||gTk||gCn||gTar?' (filtrado)':''}</small>`:'<b>—</b><small>sem valores cadastrados</small>'}</div><div class="gsc"><i>2</i><span>Quantas tarefas</span><b data-cu>${tot}</b><small>tarefas nas medições</small><div class="gst">${ST2}</div></div><div class="gsc"><i>3</i><span>Como estão andando</span><b>${pct}% <small>concluído</small></b><div class="gpb"><u style="width:${pct}%"></u></div><small>${tot-dn} em andamento ou a fazer · ${dn} concluída(s)</small></div></div><div class="gcc"><div class="gcap"><i>4</i>Onde estão as tarefas<small>${gCh==='map'?'clique num estado para detalhar · 2 cliques num município abrem o card':'colunas por medição e status'}</small></div><div class="gbd">${gCh==='map'?'':leg}${gBody2}</div></div></section>`})();
   return `<div class="admin"><div class="gs-k4"${gTab==='res'||gTab==='graf'?' hidden':''}>${KP4()}</div>
-  <div class="tabs" role="tablist" aria-label="Gestão">${GT.map(([k,l,n,h])=>`<button type="button" role="tab" aria-selected="${gTab===k}" data-gt="${k}">${l}${n?` <em${h?' class="hot"':''}>${n}</em>`:''}</button>`).join('')}${nmov?'<button type="button" class="btn mvtop" data-mvall title="Marcar todas as notificações como lidas">✓ Marcar todas como lidas</button>':''}</div>
+  <div class="tabs" role="tablist" aria-label="Gestão">${GT.map(([k,l,n,h])=>`<button type="button" role="tab" aria-selected="${gTab===k}" data-gt="${k}">${l}${n?` <em${h?' class="hot"':''}>${n}</em>`:''}</button>`).join('')}${nmov||G.nb?`<button type="button" class="btn mvtop" data-mvall title="Limpar notificações (zera os contadores)" aria-label="Limpar notificações">${ICO_LIMPAR}<span>Limpar notificações</span></button>`:''}</div>
   <div role="tabpanel">${gTab==='res'?gResumo():gTab==='graf'?gcp:gTab==='acao'?acao:gTab==='med'?med:gTab==='hist'?gHist():mov}</div></div>`;
 }
 
