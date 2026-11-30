@@ -287,7 +287,7 @@ function render(){NMC=null;fxView();
   $('#app').innerHTML=`<header class="sb"><div class="logo">Flu<b>xo</b></div><span class="sbl">Menu</span>
   <nav aria-label="Telas">${NAV.filter(([v])=>allowed(v)).map(([v,l])=>`<button data-v="${v}" aria-label="${v==='painel'&&!isAdm()?'Minhas tarefas':l}" title="${v==='painel'&&!isAdm()?'Minhas tarefas':l}" ${v==='medicao'?`aria-haspopup="dialog" aria-expanded="${MEDOPEN}" class="${MEDOPEN?'on':''}"`:view===v?'aria-current="page"':''}><i class="ni" aria-hidden="true">${NI[v]||''}</i><span class="nl">${v==='painel'&&!isAdm()?'Minhas tarefas':l}</span>${v==='gestao'?gBadge():''}${v==='tarefa'?mvBadge():''}</button>`).join('')}</nav>
   <div class="sp"></div><span class="status" id="fs" role="status">${esc(stText())}</span>
-  <span class="ap" role="group" aria-label="Aparência"><button class="btn" id="bt" title="Trocar tema (tecla T)" aria-label="Tema ${THEMES.find(x=>x[0]===themeOf())[1]}. Trocar tema">◐</button><button class="btn" id="bf" title="Tela cheia" aria-label="Alternar tela cheia">⛶</button><button class="btn" id="bc" title="Recolher ou expandir o cabeçalho" aria-label="Recolher ou expandir o cabeçalho">⇕</button><button class="btn" id="bz" title="Tamanho do texto" aria-label="Tamanho do texto ${Math.round(ZOOMS[PREF.z||0]*100)}%. Alterar">Aa</button></span>
+  <span class="ap" role="group" aria-label="Aparência"><button class="btn" id="bt" title="Trocar tema (tecla T)" aria-label="Tema ${THEMES.find(x=>x[0]===themeOf())[1]}. Trocar tema">◐</button><button class="btn" id="bf" title="Tela cheia" aria-label="Alternar tela cheia">⛶</button>${isAdm()?`<button class="btn" id="bnl" data-mvall title="Limpar todas as notificações" aria-label="Limpar todas as notificações">🔔${S.tasks.filter(movNew).length?` <em class="nb">${S.tasks.filter(movNew).length}</em>`:''}</button>`:''}</span>
   <button class="btn pri" id="bn" ${isAdm()?'':'hidden'} title="Nova tarefa (tecla N)">+ Nova tarefa</button><button class="btn" id="bo" aria-label="Sair de ${esc(user)}">Sair</button></header>
   <div class="stk"><div class="top">${hero()}
   <div class="kpis" role="group" aria-label="Segmentar por situação">${kp('open',open,'em aberto')}${kp('late',B.filter(late).length,'atrasadas')}${kp('done',B.filter(t=>t.status==='done').length,'concluídas')}</div></div>${['guia','med','gestao'].includes(view)?'':bar()}</div>
@@ -315,7 +315,7 @@ function setHH(){const e=$('.stk');if(e)document.documentElement.style.setProper
 addEventListener('resize',setHH);
 function bind(){
   document.documentElement.dataset.view=view;try{document.documentElement.classList.toggle('cmp',!!localStorage.getItem('fl_cmp'))}catch(e){}
-  {const bc=document.getElementById('bc');if(bc)bc.onclick=()=>{const on=document.documentElement.classList.toggle('cmp');try{localStorage.setItem('fl_cmp',on?'1':'')}catch(e){}setHH();dispatchEvent(new Event('resize'))}}
+  {document.documentElement.classList.remove('cmp');try{localStorage.removeItem('fl_cmp')}catch(e){}}
   setHH();
   {const hb=document.getElementById('hsb'),bd=document.getElementById('bdp');if(hb&&bd){const iw=hb.firstElementChild,upd=()=>{iw.style.width=bd.scrollWidth+'px';hb.hidden=bd.scrollWidth<=bd.clientWidth+2};
     hb.addEventListener('scroll',()=>{if(Math.abs(bd.scrollLeft-hb.scrollLeft)>1)bd.scrollLeft=hb.scrollLeft});bd.addEventListener('scroll',()=>{if(Math.abs(hb.scrollLeft-bd.scrollLeft)>1)hb.scrollLeft=bd.scrollLeft});
@@ -350,7 +350,7 @@ function bind(){
   document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{const k=b.dataset.cx;colOpen=colNow===k?null:k;ANIM=true;render()});
   document.querySelectorAll('.pcap[data-tp]').forEach(b=>b.onclick=()=>openTP(b.dataset.pk,b.dataset.tp));
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='medicao'){window._xpLock=true;const h=b.closest('header.sb');if(h)h.classList.remove('xp');setMed(!MEDOPEN);return}MEDOPEN=false;if(b.dataset.v==='gestao'&&view!=='gestao'){gTab='graf';gCh='map';gMore=false;gCcOpen.clear();gMdOpen.clear()}view=b.dataset.v;ANIM=true;render()});
-  $('#bn').onclick=()=>openTask();$('#bt').onclick=cycTheme;$('#bz').onclick=cycZoom;
+  $('#bn').onclick=()=>openTask();$('#bt').onclick=cycTheme;
    const bindMultiFilter=(w,sep,apply)=>{const id=w.dataset.mf,dp=w.querySelector('.gmdp')||document.querySelector('body>.gmdp[data-mf="'+id+'"]');
     w.querySelector('.gmb').onclick=e=>{e.stopPropagation();gMfOpen=gMfOpen===id?'':id;render()};if(!dp)return;
     const all=dp.querySelector('input[data-all]'),items=[...dp.querySelectorAll('input[type=checkbox]:not([data-all])')],non=items.filter(x=>x.value!=='__n');
