@@ -1813,3 +1813,10 @@ main{scrollbar-gutter:stable;min-width:0}
 .mvh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .mvh h3{flex:1 1 auto}
 .mvbar .mvh .btn{align-self:center;white-space:nowrap}
+
+/* Colunas 20% mais largas, Medição em uma linha, UF sem rótulo, botão de notificações na Gestão */
+.board.postit>.col{flex:0 0 334px;width:334px;min-width:334px;max-width:334px}
+@media(max-width:760px){.board.postit>.col{flex-basis:min(88vw,348px);width:min(88vw,348px);min-width:min(88vw,348px);max-width:min(88vw,348px)}}
+.card .cv b.cm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.card .card-title .uf-chip{padding:3px 9px;flex:0 0 auto}
+.tabs .mvtop{margin-left:auto;flex:none;align-self:center;white-space:nowrap;min-height:34px;padding:4px 12px}
