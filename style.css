@@ -837,6 +837,7 @@ html[data-view=gestao] .top,html.cmp .top{display:none}
 :root[data-theme=light],:root[data-skin=corp],:root[data-skin=glass]{--m0:#0b4f8a;--m1:#a33a0c;--m2:#0f6a3a;--m3:#6b2a8c;--m4:#7a4a00;--m5:#0b5f66}
 .gmmun{position:absolute;left:6px;top:6px;bottom:6px;width:27%;min-width:150px;max-width:250px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:6px 8px;z-index:2;scrollbar-width:thin;background:linear-gradient(90deg,color-mix(in srgb,var(--s2) 92%,transparent) 75%,transparent);border-radius:10px}
 .gmmh{margin:0 0 2px;font-size:14px;font-weight:800;color:var(--mc);line-height:1.2}
+button.gmmh{display:flex;align-items:center;gap:6px;width:100%;text-align:left;font-family:inherit;background:none;border:0;cursor:pointer;padding:2px 4px;border-radius:6px}button.gmmh:hover{background:var(--ov)}button.gmmh small{margin-left:auto;font-weight:500;font-size:12px;opacity:.8}.gmmun section>button.gmch{width:calc(100% - 10px);margin-left:10px}.gmmun section>.gmmu{width:calc(100% - 22px);margin-left:22px}
 .gmmu{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;color:var(--mc);background:none;border:1px solid transparent;border-radius:6px;padding:2px 6px;cursor:pointer}
 .gmmu:hover{background:var(--ov)}.gmmu.on{border-color:var(--mc);background:var(--ov);font-weight:700}.gmmu small{opacity:.8}
 .gmgh span{color:var(--mc)}
