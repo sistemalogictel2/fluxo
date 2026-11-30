@@ -1864,3 +1864,6 @@ main{scrollbar-gutter:stable;min-width:0}
 .qb b{font-size:1em;overflow:visible;max-width:none}
 .qb em{font-size:.5em;padding:.1em .6em}
 .qb:hover,.qb:focus-visible{z-index:2}
+
+.qbs{min-height:320px}
+.qb{font-size:calc(var(--fs)*var(--k,1));transition:transform .15s,opacity .2s,filter .2s}
