@@ -1868,4 +1868,5 @@ main{scrollbar-gutter:stable;min-width:0}
 .qbs{min-height:320px}
 .qb{font-size:calc(var(--fs)*var(--k,1));transition:transform .15s,opacity .2s,filter .2s}
 
-.qdet .qhd{position:sticky;top:0;z-index:3;background:linear-gradient(var(--s1),var(--s1)),var(--bg);margin:-10px -12px 0;padding:10px 12px 6px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.qdet{padding:0 0 10px}.qdet>section,.qdet>p{margin-left:12px;margin-right:12px}
+.qdet .qhd{position:sticky;top:0;z-index:3;background:linear-gradient(var(--s1),var(--s1)),var(--bg);margin:0;padding:10px 12px 6px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
