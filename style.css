@@ -841,6 +841,7 @@ html[data-view=gestao] .top,html.cmp .top{display:none}
 .gmmu:hover{background:var(--ov)}.gmmu.on{border-color:var(--mc);background:var(--ov);font-weight:700}.gmmu small{opacity:.8}
 .gmgh span{color:var(--mc)}
 .gmch{font-size:12px;font-weight:700;color:var(--mc);opacity:.85;margin:6px 0 1px;padding-left:4px;border-left:2px solid var(--mc);line-height:1.2}.gmch.gml{display:flex;justify-content:space-between;gap:8px;padding:2px 4px 2px 8px;margin:0;color:var(--mu);font-weight:600}.gmch.gml em{font-style:normal;font-weight:500;font-size:11px}
+button.gmch{display:flex;align-items:center;gap:6px;width:100%;text-align:left;font-family:inherit;background:none;border-top:0;border-right:0;border-bottom:0;cursor:pointer;border-radius:0 6px 6px 0}button.gmch:hover{background:var(--ov);opacity:1}button.gmch small{margin-left:auto;font-weight:500;opacity:.8}
 /* painel lateral do mapa mais compacto */
 .gcp .gmr2{padding:8px 10px}
 .gcp .gmr2 .gmhd small{font-size:11px}.gcp .gmr2 .gmbig b{font-size:30px}.gcp .gmr2 .gmbig span{font-size:12px}
