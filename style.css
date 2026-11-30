@@ -1830,3 +1830,18 @@ main{scrollbar-gutter:stable;min-width:0}
 /* Botão Limpar notificações: ícone no padrão do menu lateral */
 .btn[data-mvall]{display:inline-flex;align-items:center;gap:7px}
 .btn[data-mvall] svg{width:18px;height:18px;flex:none}
+
+/* Quem está com o quê? */
+.qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;align-items:start;padding:4px 0 16px}
+.qp{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.qp.qz{opacity:.6}
+.qn{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:1.05rem;color:var(--tx);padding:0 2px 4px;border-bottom:1px solid var(--line)}
+.qn em{font-style:normal;font-size:.72rem;font-weight:700;color:var(--mu);background:var(--s2,transparent);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.qe{display:flex;flex-direction:column;gap:1px;text-align:left;width:100%;background:transparent;color:var(--tx);border:0;border-left:4px solid var(--c,var(--ac));border-radius:6px;padding:4px 8px;cursor:pointer;font:inherit;min-width:0}
+.qe:hover,.qe:focus-visible{background:var(--s2,#ffffff0d)}
+.qe span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem;line-height:1.3}
+.qe .qm{color:var(--mu);font-size:.72rem;text-transform:uppercase;letter-spacing:.03em}
+.qe .qc{font-weight:600}
+.qe .qt{font-weight:700}
+.qe .qs{color:var(--mu)}
+.qv{color:var(--mu);font-size:.82rem;padding:2px 4px}
