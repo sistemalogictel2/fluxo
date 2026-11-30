@@ -1407,7 +1407,7 @@ document.addEventListener('click',e=>{if(!document.querySelector('.qg'))return;c
   const cc=T.closest('[data-qcc]');if(cc){const k=cc.dataset.qcc;gQCc.has(k)?gQCc.delete(k):gQCc.add(k);qUp();return}
   if(gQp&&(T.closest('[data-qx]')||!T.closest('.qdet,.qb,button,a,input,select,textarea,label,dialog,[role=dialog],header,nav,.tabs')))qClr()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gQp&&document.querySelector('.qg'))qClr()});
-function qDh(w){const f=()=>{const d=w.isConnected&&w.parentNode.querySelector('.qdet');if(!d)return;d.style.maxHeight='none';d.style.height='0px';const t=d.getBoundingClientRect().top;d.style.height=Math.max(320,Math.floor(innerHeight-t-10))+'px'};f();clearTimeout(window._qDt);window._qDt=setTimeout(()=>{f();window._qDt=setTimeout(f,350)},80)}
+function qDh(w){const f=()=>{const d=w.isConnected&&w.parentNode.querySelector('.qdet');if(!d)return;d.style.maxHeight='none';d.style.height='0px';const t=d.getBoundingClientRect().top;d.style.height=Math.max(420,Math.floor(innerHeight-t-10))+'px'};f();clearTimeout(window._qDt);window._qDt=setTimeout(()=>{f();window._qDt=setTimeout(f,350)},80)}
 function qLay(){const w=document.querySelector('.qbs');if(!w)return;const W=w.clientWidth;if(!W)return;
   const B=[...w.querySelectorAll('.qb')];if(!B.length)return;
   const key=W+'x'+innerHeight+'|'+B.map(b=>b.dataset.qp+b.style.getPropertyValue('--fs')).join(',');
