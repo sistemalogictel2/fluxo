@@ -1820,3 +1820,9 @@ main{scrollbar-gutter:stable;min-width:0}
 .card .cv b.cm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 .card .card-title .uf-chip{padding:3px 9px;flex:0 0 auto}
 .tabs .mvtop{margin-left:auto;flex:none;align-self:center;white-space:nowrap;min-height:34px;padding:4px 12px}
+
+/* Concessionária sempre visível; "Sua vez" centralizado */
+.card.co .cx{display:block}
+.card.co .cr.px{display:none}
+.vezr{display:flex;justify-content:center;width:100%;margin:6px 0 2px}
+.vezr .tag.vez,.card .vezr .tag.vez{margin:0 auto}
