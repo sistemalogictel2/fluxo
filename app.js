@@ -94,8 +94,8 @@ const snap=t=>{const A=act(t);return{k:A.map(f=>f.id+'@'+pkey(f.pessoa)).join('|
 const mvBadge=()=>{if(!isAdm())return'';const n=S.tasks.filter(movNew).length;return n?` <em class="nb" aria-label="${n} tarefa(s) mudaram de posto">${n}</em>`:''};
 const mvRows=(L,max)=>L.slice(0,max).map(t=>{const m=t.mov;return `<div class="gs-row" style="--c:${corOf(t)}"><button type="button" class="gm" data-gv="${t.id}"><b>${esc(nome(t))}</b><small>${esc(movLine(m))} · há ${ago(m.t)}${m.por?' · por '+esc(shortName(m.por)):''}</small></button><span class="tag mv">${movTag(m)}</span></div>`}).join('')+(L.length>max?`<p class="hint">+ ${L.length-max} na aba Todas as tarefas.</p>`:'');
 function mvSec(max){const L=S.tasks.filter(movNew).sort((a,b)=>b.mov.t-a.mov.t);if(!L.length)return'';
-  return `<section class="gs-sec mvbar" aria-label="Tarefas que mudaram de posto"><h3>🔔 Mudaram de posto <em>${L.length}</em></h3>${mvRows(L,max)}<button type="button" class="btn" data-mvall>✓ Marcar todas como vistas</button></section>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-mvall]')){setVisto(S.tasks.filter(movNew).map(t=>t.id));render()}});
+  return `<section class="gs-sec mvbar" aria-label="Tarefas que mudaram de posto"><div class="mvh"><h3>🔔 Mudaram de posto <em>${L.length}</em></h3><button type="button" class="btn" data-mvall title="Limpar todas as notificações">🗑 Limpar todas</button></div>${mvRows(L,max)}</section>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-mvall]')){setVisto(S.tasks.filter(movNew).map(t=>t.id));render();toast('Notificações limpas')}});
 const _sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const NI={gestao:_sv('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/><path d="M15 8h4v4"/>'),painel:_sv('<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1.5 1.5L7 4.5M3 12l1.5 1.5L7 10.5M3 18l1.5 1.5L7 16.5"/>'),tarefa:_sv('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6V6H9z"/><path d="M9 12h6M9 16h4"/>'),equipe:_sv('<circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c0-4 3.1-6.5 7-6.5s7 2.5 7 6.5"/><path d="m16.5 3.5 1.2 1.2 2.3-2.4"/>'),medicao:_sv('<path d="M3 17 17 3l4 4L7 21Z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>'),med:_sv('<path d="M3 21h18M5 21V8l7-4.5L19 8v13"/><path d="M9 21v-5h6v5M9 11h.01M12 11h.01M15 11h.01"/>'),admin:_sv('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),guia:_sv('<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M4 21.5V4.5M9 7h7"/>')};
 function clkH(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `<b>${p(d.getHours())}<i>:</i>${p(d.getMinutes())}</b><small>${d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\./g,'')}</small>`}
@@ -232,17 +232,25 @@ const taskUF=t=>{
   const v=(c&&t[c.id])||t.uf||t.UF||'';
   return String(v).trim().toUpperCase();
 };
+const _ci=d=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg>`;
+const CI={pin:_ci('<path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/>'),
+  bld:_ci('<path d="M4 21V5l8-3v6h8v13h-5v-4H9v4H4Zm3-12v2h2V9H7Zm0 4v2h2v-2H7Zm9-1v2h2v-2h-2Zm0 4v2h2v-2h-2Z"/>'),
+  doc:_ci('<path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm2 5v2h8V7H8Zm0 4v2h8v-2H8Zm0 4v2h5v-2H8Z"/>'),
+  hash:_ci('<path d="M9 3 8.500 7H5v2h3.200l-.5 6H4v2h3.500L7 21h2l.5-4h4.500l-.5 4h2l.5-4H20v-2h-3.300l.5-6H21V7h-3.500l.5-4h-2l-.5 4H10l.5-4H9Zm1 6h4.500l-.5 6H9.500l.5-6Z"/>'),
+  chk:_ci('<path d="m3 6.500 1.400-1.400L6 6.700l2.600-2.600L10 5.500 6 9.500 3 6.500Zm0 7 1.400-1.400L6 13.700l2.600-2.600L10 12.500l-4 4-3-3ZM12 6h9v2h-9V6Zm0 7h9v2h-9v-2ZM3 19h18v2H3v-2Z"/>')};
+const crow=(ic,lb,v,x)=>`<div class="cr${x?' '+x:''}"><span class="ci">${CI[ic]}</span><div class="cv"><small>${lb}</small><b>${v}</b></div></div>`;
 function card(t,mode){
   const A=act(t),st=tstate(t),n=t.fluxo.length,dn=st.filter(x=>x==='done').length,mA=A.filter(mine);
   const step=t.status==='done'?'✔ Concluída':n?`${dn} de ${n} passos · agora: ${A.length?esc(A.map(a=>a.etapa).join(' + ')):'—'}`:'Sem fluxo';
   const dots=t.fluxo.map((_,i)=>`<i class="${st[i]==='done'?'on':st[i]==='ready'?'cur':''}"></i>`).join('');
-  const ex=EX.has(t.id);
+  const ex=EX.has(t.id),y=tipoOf(t),cm=concOf(y),mdn=medNm(medId(y))||'Sem medição',cn=(cm&&cm.nome)||(y&&y.nome)||'',uf=taskUF(t);
   return `<div class="card${ex?'':' co'}" role="button" tabindex="0" style="--c:${corOf(t)}" draggable="${(mode==='k'||view==='equipe')&&isAdm()}" data-id="${t.id}" aria-label="Abrir tarefa ${esc(nome(t))}. ${esc(step)}">
   <span class="tg" role="button" aria-label="${ex?'Recolher':'Expandir'}" aria-expanded="${ex}" title="${ex?'Recolher':'Expandir'}">${ex?'▴':'▾'}</span>
-  <div class="card-title"><h3>${esc(nome(t))}</h3>${taskUF(t)?`<span class="uf-chip" title="Unidade federativa">${esc(taskUF(t))}</span>`:''}</div>${t.sub?`<div class="sub">${esc(t.sub)}</div>`:''}
-  <div class="step">${step}${late(t)&&!ex?' <span class="tag late">⚠</span>':''}${movNew(t)?` <span class="tag mv" title="${esc(movLine(t.mov))}">🔔 ${t.mov.tp==='d'?'Devolvida':t.mov.fim?'Concluída':t.mov.pp?'Novo posto':'Passo concluído'}${t.mov.pp&&!t.mov.fim?': '+esc(ppShort(t.mov.pp)):''}</span>`:''}${mode==='k'&&A.length?` <span class="sub">→ ${esc([...new Set(A.map(a=>a.pessoa))].join(', '))}</span>`:''}${mA.length?' <span class="tag vez">Sua vez</span>':''}</div><div class="dots" aria-hidden="true">${dots}</div>${ex&&movNew(t)?`<div class="mvd">${esc(movLine(t.mov))} · há ${ago(t.mov.t)}</div>`:''}${mA.map(a=>`<button type="button" class="btn pri fin" data-fin="${t.id}" data-fs="${a.id}">✔ Finalizar${mA.length>1?': '+esc(a.etapa):' meu passo'}</button>`).join('')}
-  <div class="meta">${tipoTag(t)}${t.protocolo?`<span class="tag">Prot. ${esc(t.protocolo)}</span>`:''}${t.portal?`<span class="tag">${esc(t.portal)}</span>`:''}
-  ${t.final?`<span class="tag">Entrega ${fmt(t.final)}</span>`:''}${late(t)?'<span class="tag late">⚠ Atrasada</span>':''}</div></div>`;
+  <div class="card-title cr"><span class="ci">${CI.pin}</span><div class="cv"><small>Medição:</small><b>${esc(mdn)}</b></div>${uf?`<span class="uf-chip" title="Unidade federativa"><small>UF:</small> ${esc(uf)}</span>`:''}</div>
+  ${cn?crow('bld','Concessionária:',esc(cn),'cx'):''}${crow('doc','Tarefa:',esc(t.tarefa||'—')+(t.sub?` <span class="sub">${esc(t.sub)}</span>`:''))}${t.protocolo?crow('hash','Protocolo:',esc(t.protocolo),'cx'):''}
+  <div class="cr cf"><span class="ci">${CI.chk}</span><div class="step">${step}${movNew(t)?` <span class="tag mv" title="${esc(movLine(t.mov))}">🔔 ${t.mov.tp==='d'?'Devolvida':t.mov.fim?'Concluída':t.mov.pp?'Novo posto':'Passo concluído'}${t.mov.pp&&!t.mov.fim?': '+esc(ppShort(t.mov.pp)):''}</span>`:''}${mode==='k'&&A.length?` <span class="sub">→ ${esc([...new Set(A.map(a=>a.pessoa))].join(', '))}</span>`:''}${mA.length?' <span class="tag vez">Sua vez</span>':''}</div></div>
+  ${late(t)?'<div class="calert"><span title="Atrasada" aria-label="Atrasada">⚠</span></div>':''}<div class="dots" aria-hidden="true">${dots}</div>${ex&&movNew(t)?`<div class="mvd">${esc(movLine(t.mov))} · há ${ago(t.mov.t)}</div>`:''}${mA.map(a=>`<button type="button" class="btn pri fin" data-fin="${t.id}" data-fs="${a.id}">✔ Finalizar${mA.length>1?': '+esc(a.etapa):' meu passo'}</button>`).join('')}
+  <div class="meta">${t.portal?`<span class="tag">${esc(t.portal)}</span>`:''}${t.final?`<span class="tag">Entrega ${fmt(t.final)}</span>`:''}</div></div>`;
 }
 
 let FXK='';

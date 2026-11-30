@@ -1787,3 +1787,29 @@ main{scrollbar-gutter:stable;min-width:0}
 .gmdp.gpt:has(>.gmlist){display:flex;flex-direction:column;overflow:hidden;padding:4px}
 .gmdp.gpt>.gms{position:static;flex:none;margin:0 0 6px;box-shadow:none;background:var(--fk-dp)!important}
 .gmdp.gpt>.gmlist{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+
+/* ===== Card em linhas: Medição/UF, Concessionária, Tarefa, Protocolo ===== */
+.card{border-top:1px solid var(--line);border-left:6px solid var(--c);padding:6px 12px 10px 10px}
+.card .cr{display:flex;align-items:center;gap:12px;padding:7px 0;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent);text-align:left;min-width:0}
+.card .cr.card-title{border-top:0;padding:4px 28px 7px 0;margin:0;justify-content:flex-start}
+.card .ci{flex:0 0 26px;display:grid;place-items:center;color:inherit}
+.card .ci svg{width:22px;height:22px}
+.card .cv{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.card .cv small{font-size:11.5px;font-weight:500;opacity:.72}
+.card .cv b{font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.card .cv b .sub{font-weight:500;font-size:12px}
+.card .card-title .uf-chip{margin-left:auto;gap:4px;padding:4px 10px;border-radius:999px;font-size:12px;min-height:26px;background:color-mix(in srgb,#22c55e 18%,transparent);border-color:color-mix(in srgb,#22c55e 40%,transparent);color:inherit}
+.card .uf-chip small{font-weight:500;opacity:.72;font-size:11px}
+.card .cr.cf .step{margin:0;font-size:12px;text-align:left;justify-content:flex-start;color:inherit;opacity:.9}
+.card .cf .ci svg{width:20px;height:20px}
+.card .calert{display:flex;justify-content:center;margin:-2px 0 -6px;position:relative;z-index:1}
+.card .calert span{background:color-mix(in srgb,currentColor 12%,var(--s1));border-radius:999px;padding:2px 16px;font-size:13px;line-height:1.4;color:var(--bad,#d92d20)}
+.card .dots{gap:6px;margin-top:8px}
+.card.co .cx{display:none}
+.card.co .cr{padding:5px 0}
+.card.co .cr.card-title{padding:3px 28px 5px 0}
+.card .tag.vez{margin:6px 0 0}
+/* notificações */
+.mvh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mvh h3{flex:1 1 auto}
+.mvbar .mvh .btn{align-self:center;white-space:nowrap}
