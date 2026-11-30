@@ -1407,12 +1407,12 @@ document.addEventListener('click',e=>{if(!document.querySelector('.qg'))return;c
   const cc=T.closest('[data-qcc]');if(cc){const k=cc.dataset.qcc;gQCc.has(k)?gQCc.delete(k):gQCc.add(k);qUp();return}
   if(gQp&&(T.closest('[data-qx]')||!T.closest('.qdet,.qb,button,a,input,select,textarea,label,dialog,[role=dialog],header,nav,.tabs')))qClr()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gQp&&document.querySelector('.qg'))qClr()});
-function qDh(w,h){const d=w.parentNode.querySelector('.qdet');if(d){d.style.height=innerWidth>760?h+'px':'';d.style.maxHeight=innerWidth>760?'none':''}}
+function qDh(w){const d=w.parentNode.querySelector('.qdet');if(d){d.style.maxHeight='none';d.style.height='0px';const t=d.getBoundingClientRect().top;d.style.height=Math.max(320,Math.floor(innerHeight-t-12))+'px'}}
 function qLay(){const w=document.querySelector('.qbs');if(!w)return;const W=w.clientWidth;if(!W)return;
   const B=[...w.querySelectorAll('.qb')];if(!B.length)return;
   const key=W+'x'+innerHeight+'|'+B.map(b=>b.dataset.qp+b.style.getPropertyValue('--fs')).join(',');
-  const M=window._qM||(window._qM={}),C=M[key];if(C){C.p.forEach((p,i)=>{if(B[i]){B[i].style.left=p[0]+'px';B[i].style.top=p[1]+'px'}});w.style.height=C.h+'px';qDh(w,C.h);w.style.setProperty('--k',C.k);return}
-  const H=Math.max(320,Math.floor(innerHeight-w.getBoundingClientRect().top-18)),rt=Math.min(3,Math.max(1,W/H));w.style.height=H+'px';qDh(w,H);
+  const M=window._qM||(window._qM={}),C=M[key];if(C){C.p.forEach((p,i)=>{if(B[i]){B[i].style.left=p[0]+'px';B[i].style.top=p[1]+'px'}});w.style.height=C.h+'px';qDh(w);w.style.setProperty('--k',C.k);return}
+  const H=Math.max(320,Math.floor(innerHeight-w.getBoundingClientRect().top-18)),rt=Math.min(3,Math.max(1,W/H));w.style.height=H+'px';qDh(w);
   const place=k=>{w.style.setProperty('--k',k);B.forEach(b=>{b.style.left='0px';b.style.top='0px'});
     const I=B.map((b,ix)=>({ix,w:b.offsetWidth,h:b.offsetHeight,n:+b.dataset.n})).sort((a,b)=>b.n-a.n||b.w-a.w),G=Math.round(6+k*2),P=[];
     I.forEach(it=>{let ok=false,x=0,y=0;for(let t=0;t<6000;t++){const an=t*.3,rd=t*.6;x=W/2+Math.cos(an)*rd*rt-it.w/2;y=Math.sin(an)*rd-it.h/2;if(x<0||x+it.w>W)continue;if(!P.some(p=>x<p.x+p.w+G&&x+it.w+G>p.x&&y<p.y+p.h+G&&y+it.h+G>p.y)){ok=true;break}}
