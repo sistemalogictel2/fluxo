@@ -840,6 +840,7 @@ html[data-view=gestao] .top,html.cmp .top{display:none}
 .gmmu{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;color:var(--mc);background:none;border:1px solid transparent;border-radius:6px;padding:2px 6px;cursor:pointer}
 .gmmu:hover{background:var(--ov)}.gmmu.on{border-color:var(--mc);background:var(--ov);font-weight:700}.gmmu small{opacity:.8}
 .gmgh span{color:var(--mc)}
+.gmch{font-size:12px;font-weight:700;color:var(--mc);opacity:.85;margin:6px 0 1px;padding-left:4px;border-left:2px solid var(--mc);line-height:1.2}.gmch.gml{display:flex;justify-content:space-between;gap:8px;padding:2px 4px 2px 8px;margin:0;color:var(--mu);font-weight:600}.gmch.gml em{font-style:normal;font-weight:500;font-size:11px}
 /* painel lateral do mapa mais compacto */
 .gcp .gmr2{padding:8px 10px}
 .gcp .gmr2 .gmhd small{font-size:11px}.gcp .gmr2 .gmbig b{font-size:30px}.gcp .gmr2 .gmbig span{font-size:12px}
