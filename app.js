@@ -140,7 +140,7 @@ function loginScreen(){
   $('#app').innerHTML=`<div class="login"><h1>Flu<strong>xo</strong></h1><p>Entre para acompanhar a operação.</p>
   <form id="lf"><div class="f"><label for="u">Usuário</label><input type="text" id="u" autocomplete="username" autocapitalize="none" required></div>
   <div class="f"><label for="p">Senha</label><input type="password" id="p" autocomplete="current-password" required></div>
-  <div class="err" id="er" role="alert"></div><button class="btn pri" style="width:100%">Entrar</button></form><p class="by">Desenvolvido por Nelson Martins</p></div>`;
+  <div class="err" id="er" role="alert"></div><button class="btn pri" style="width:100%">Entrar</button></form><p class="by">Desenvolvido por: Nelson Martins</p></div>`;
   $('#u').focus();
   $('#lf').onsubmit=async e=>{e.preventDefault();const er=$('#er'),w=LK.until-Date.now();if(w>0){er.textContent='Muitas tentativas. Aguarde '+Math.ceil(w/1000)+'s.';return}
     if(!SB.on){er.textContent='Banco não configurado: preencha a URL e a chave do Supabase no index.html.';return}
